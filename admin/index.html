@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>견적 요청함 | 경화상사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F6F7; --surface: #FFFFFF; --ink: #15222D; --muted: #55636E;
+    --line: #D3DADF; --accent: #1B5A96; --mark: #D9A21B; --error: #B3261E;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "IBM Plex Sans KR", system-ui, sans-serif; font-size: 16px; line-height: 1.6; word-break: keep-all; }
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  input[type=password] { font: inherit; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; cursor: pointer; min-height: 44px; padding: 10px 16px; }
+  .primary { background: var(--accent); color: #fff; }
+  .login { display: grid; gap: 12px; max-width: 360px; }
+  .err { color: var(--error); margin: 0; }
+  .count { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: baseline; gap: 12px; }
+  .count strong { font-size: 40px; line-height: 1; color: var(--accent); }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .bar button { background: transparent; color: var(--accent); padding: 0 4px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .card .meta { color: var(--muted); font-size: 14px; }
+  .card h2 { font-size: 18px; margin: 2px 0 6px; }
+  .card .contact { background: none; color: var(--accent); padding: 0; min-height: 0; text-decoration: underline; font-weight: 600; }
+  .card .equip { white-space: pre-wrap; margin: 8px 0 12px; }
+  .status { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status button { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .status button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>견적 요청함</h1>
+
+  <form class="login" id="login">
+    <label for="pw">관리자 비밀번호</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <p class="err" id="login-err" hidden></p>
+    <button class="primary" type="submit">들어가기</button>
+  </form>
+
+  <div id="board" hidden>
+    <div class="count"><strong id="new-count">0</strong><span>건의 새 견적 요청</span></div>
+    <div class="bar"><span id="total" class="meta"></span><button type="button" id="reload">새로고침</button></div>
+    <p class="err" id="board-err" hidden></p>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+  const STATUSES = ['새 문의', '연락함', '완료'];
+  const $ = (id) => document.getElementById(id);
+  const getPw = () => sessionStorage.getItem('adminPw') || '';
+
+  async function api(method, body) {
+    const r = await fetch('/api/admin', {
+      method,
+      headers: { 'x-admin-password': getPw(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401) { logout('비밀번호가 맞지 않아요.'); throw new Error('401'); }
+    if (!r.ok) throw new Error(data.error || '문제가 생겼어요.');
+    return data;
+  }
+
+  function logout(message) {
+    sessionStorage.removeItem('adminPw');
+    $('board').hidden = true; $('login').hidden = false;
+    $('pw').value = ''; $('pw').focus();
+    $('login-err').textContent = message || ''; $('login-err').hidden = !message;
+  }
+
+  function fmt(iso) {
+    const d = new Date(iso);
+    return d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function render(rows) {
+    $('new-count').textContent = rows.filter((r) => r.status === '새 문의').length;
+    $('total').textContent = `전체 ${rows.length}건`;
+    const list = $('list'); list.textContent = '';
+    if (!rows.length) { list.innerHTML = '<p class="empty">아직 들어온 견적 요청이 없어요.</p>'; return; }
+    for (const row of rows) {
+      const card = document.createElement('article'); card.className = 'card';
+      const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = `${fmt(row.created_at)} · ${row.company}`;
+      const h = document.createElement('h2'); h.textContent = row.name;
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'contact'; c.textContent = row.contact;
+      c.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(row.contact); c.textContent = '복사했어요'; setTimeout(() => (c.textContent = row.contact), 1200); }
+        catch { const s = getSelection(), rg = document.createRange(); rg.selectNodeContents(c); s.removeAllRanges(); s.addRange(rg); }
+      });
+      const eq = document.createElement('p'); eq.className = 'equip'; eq.textContent = row.equipment || '';
+      const st = document.createElement('div'); st.className = 'status';
+      for (const s of STATUSES) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+        b.setAttribute('aria-pressed', String(row.status === s));
+        b.addEventListener('click', async () => {
+          if (row.status === s) return;
+          try { await api('PATCH', { id: row.id, status: s }); load(); }
+          catch (e) { if (e.message !== '401') showErr(e.message); }
+        });
+        st.appendChild(b);
+      }
+      card.append(meta, h, c, eq, st); list.appendChild(card);
+    }
+  }
+
+  function showErr(m) { $('board-err').textContent = m; $('board-err').hidden = !m; }
+
+  async function load() {
+    showErr('');
+    try {
+      const { rows } = await api('GET');
+      $('login').hidden = true; $('board').hidden = false;
+      render(rows);
+    } catch (e) { if (e.message !== '401') { $('login').hidden = true; $('board').hidden = false; showErr(e.message); } }
+  }
+
+  $('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    sessionStorage.setItem('adminPw', $('pw').value);
+    load();
+  });
+  $('reload').addEventListener('click', load);
+  if (getPw()) load();
+</script>
+</body>
+</html>
