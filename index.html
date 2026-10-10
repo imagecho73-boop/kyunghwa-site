@@ -7,19 +7,20 @@
 <meta name="description" content="미쓰도요·FESTO 등 정밀측정·자동화 장비 공급과 설치·교정·기술 지원. 필요한 장비를 적어 주시면 견적을 보내 드립니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #F4F6F7;
+    --bg: #F7F5F2;
     --surface: #FFFFFF;
-    --ink: #15222D;
-    --muted: #55636E;
-    --line: #D3DADF;
-    --accent: #1B5A96;
+    --ink: #1F2B33;
+    --muted: #5E6970;
+    --line: #E4DFD9;
+    --accent: #D33F24;
+    --accent-hover: #B5341C;
     --accent-ink: #FFFFFF;
-    --mark: #D9A21B;
     --error: #B3261E;
-    --radius: 6px;
+    --radius: 8px;
+    --serif: "Noto Serif KR", "Batang", serif;
   }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -35,13 +36,13 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); }
-  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
   /* 머리글 */
-  .top { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .top { background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
   .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-  .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 21px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
   .nav { display: flex; gap: 24px; font-size: 15px; }
   .nav a { color: var(--muted); text-decoration: none; }
   .nav a:hover { color: var(--ink); }
@@ -49,36 +50,39 @@
     display: inline-block; border: 0; cursor: pointer;
     background: var(--accent); color: var(--accent-ink);
     font: inherit; font-weight: 600; font-size: 16px;
-    padding: 12px 22px; border-radius: var(--radius); text-decoration: none;
+    padding: 14px 30px; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 8px 20px -8px rgba(211, 63, 36, .55);
+    transition: background-color .15s;
   }
-  .btn:hover { background: #164A7C; }
-  .btn-small { padding: 8px 16px; font-size: 15px; }
+  .btn:hover { background: var(--accent-hover); }
+  .btn-small { padding: 8px 18px; font-size: 15px; box-shadow: none; }
 
   /* 첫 화면 */
-  .hero { background: var(--surface); padding: 72px 0 0; }
+  .hero { padding: 96px 0 0; text-align: center; }
   .hero h1 {
-    margin: 0; max-width: 16em;
-    font-size: clamp(30px, 5vw, 52px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em;
+    margin: 0 auto; max-width: 13em;
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(34px, 6.2vw, 72px); line-height: 1.22; letter-spacing: -0.03em;
   }
   .nb { white-space: nowrap; }
-  .hero p { margin: 20px 0 32px; max-width: 34em; color: var(--muted); font-size: 18px; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+  .hero p { margin: 28px auto 40px; max-width: 32em; color: var(--muted); font-size: 18px; }
+  .hero-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .hero-actions .note { font-size: 15px; color: var(--muted); }
 
   /* 버니어 눈금: 이 페이지의 단 하나의 장식 */
-  .scale { margin-top: 64px; border-top: 1px solid var(--line); overflow: hidden; }
+  .scale { margin-top: 80px; border-top: 1px solid var(--line); overflow: hidden; background: var(--surface); }
   .scale svg { display: block; width: 100%; height: 72px; }
   .scale .main line { stroke: var(--ink); stroke-width: 1; }
   .scale .vernier rect { fill: var(--bg); stroke: var(--line); }
   .scale .vernier line { stroke: var(--muted); stroke-width: 1; }
-  .scale .vernier line.hit { stroke: var(--mark); stroke-width: 2.5; }
+  .scale .vernier line.hit { stroke: var(--accent); stroke-width: 2.5; }
   .scale .vernier { animation: settle 1.6s cubic-bezier(.2,.7,.2,1) .3s both; }
   @keyframes settle { from { transform: translateX(-46px); } to { transform: translateX(0); } }
   @media (prefers-reduced-motion: reduce) { .scale .vernier { animation: none; } html { scroll-behavior: auto; } }
 
   /* 본문 구역 */
   section.block { padding: 72px 0; border-bottom: 1px solid var(--line); }
-  section.block h2 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 32px); line-height: 1.35; letter-spacing: -0.01em; }
+  section.block h2 { margin: 0 0 12px; font-family: var(--serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.3; letter-spacing: -0.02em; }
   section.block > .wrap > p.lead { margin: 0 0 40px; max-width: 36em; color: var(--muted); }
 
   .brands { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 2px solid var(--ink); }
@@ -114,7 +118,7 @@
     font: inherit; font-weight: 400; color: var(--ink);
     padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); width: 100%;
   }
-  input:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(27,90,150,.18); }
+  input:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(211,63,36,.16); }
   textarea { min-height: 120px; resize: vertical; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--muted); }
