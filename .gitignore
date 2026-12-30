@@ -1,3 +1,7 @@
 .env*
 .vercel
 node_modules
+
+# 직원 실명이 든 파일 (공개 저장소에 올리지 않음)
+game/roster.txt
+송년회추첨.html
