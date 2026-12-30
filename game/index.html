@@ -110,8 +110,9 @@ label.ck input{width:26px;height:26px;accent-color:var(--coral)}
   <div class="foot"><button data-close>닫기</button></div></div></div>
 </div>
 
+<script src="roster.js"></script>
 <script>
-/*ROSTER*/const DEFAULT_ROSTER = [];/*END*/
+/*ROSTER*/const DEFAULT_ROSTER = window.ROSTER || [];/*END*/
 const $=id=>document.getElementById(id), W=1600, H=900, TAU=Math.PI*2;
 const cv=$('cv'), c=cv.getContext('2d');
 const DISP='"Black Han Sans","Malgun Gothic",sans-serif', BODY='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
